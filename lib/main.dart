@@ -113,6 +113,30 @@ class _MapScreenState extends State<MapScreen> {
             urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
             userAgentPackageName: 'com.example.rampu',
           ),
+          PolylineLayer(
+            polylines: [
+              Polyline(
+                points: _pois
+                    .where((p) => !p.custom)
+                    .map((p) => p.position)
+                    .toList(),
+                strokeWidth: 4,
+                color: Colors.teal,
+              ),
+            ],
+          ),
+          CircleLayer(
+            circles: [
+              CircleMarker(
+                point: _pois.first.position,
+                radius: 500,
+                useRadiusInMeter: true,
+                color: Colors.blue.withValues(alpha: 0.2),
+                borderColor: Colors.blue,
+                borderStrokeWidth: 2,
+              ),
+            ],
+          ),
           MarkerLayer(
             markers: [
               for (final poi in _pois)
