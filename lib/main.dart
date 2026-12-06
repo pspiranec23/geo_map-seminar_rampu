@@ -21,8 +21,9 @@ class Poi {
   final String name;
   final String description;
   final LatLng position;
+  final bool custom;
 
-  Poi(this.name, this.description, this.position);
+  Poi(this.name, this.description, this.position, {this.custom = false});
 }
 
 class MapScreen extends StatefulWidget {
@@ -33,23 +34,79 @@ class MapScreen extends StatefulWidget {
 }
 
 class _MapScreenState extends State<MapScreen> {
+  final MapController _mapController = MapController();
   final List<Poi> _pois = [
     Poi('Trg bana Jelačića', 'Glavni gradski trg u Zagrebu.',
         const LatLng(45.8131, 15.9772)),
     Poi('Katedrala', 'Zagrebačka katedrala, Kaptol.',
         const LatLng(45.8147, 15.9792)),
     Poi('Arena Centar', 'Trgovački centar, Novi Zagreb.',
-        const LatLng(45.7790, 15.9440))
+        const LatLng(45.7790, 15.9440)),
   ];
+
+  void onMapTap(TapPosition tapPosition, LatLng point) {
+    setState(() {
+      _pois.add(Poi(
+        'Moja točka ${_pois.where((p) => p.custom).length + 1}',
+        'Lat: ${point.latitude.toStringAsFixed(5)}, '
+            'Lng: ${point.longitude.toStringAsFixed(5)}',
+        point,
+        custom: true,
+      ));
+    });
+  }
+
+  void onMarkerTap(Poi poi) {
+    showModalBottomSheet(
+      context: context,
+      builder: (context) => Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(poi.name, style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 8),
+            Text(poi.description),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                FilledButton.icon(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    _mapController.move(poi.position, 17);
+                  },
+                  icon: const Icon(Icons.zoom_in),
+                  label: const Text('Zumiraj'),
+                ),
+                const SizedBox(width: 12),
+                if (poi.custom)
+                  OutlinedButton.icon(
+                    onPressed: () {
+                      setState(() => _pois.remove(poi));
+                      Navigator.pop(context);
+                    },
+                    icon: const Icon(Icons.delete),
+                    label: const Text('Obriši'),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Karta')),
       body: FlutterMap(
-        options: const MapOptions(
+        mapController: _mapController,
+        options: MapOptions(
           initialCenter: LatLng(45.8131, 15.9772),
           initialZoom: 12,
+          onTap: onMapTap,
         ),
         children: [
           TileLayer(
@@ -63,12 +120,15 @@ class _MapScreenState extends State<MapScreen> {
                   point: poi.position,
                   width: 44,
                   height: 44,
-                  child: const Icon(
-                    Icons.location_on,
-                    size: 44,
-                    color: Colors.red,
+                  child:GestureDetector(
+                    onTap: () => onMarkerTap(poi),
+                    child: Icon(
+                      Icons.location_on,
+                      size: 44,
+                      color: poi.custom ? Colors.orange : Colors.red,
+                    ),
                   ),
-                ),
+                  )
             ],
           ),
 
