@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:geolocator/geolocator.dart';
 
 void main() => runApp(const MyApp());
 
@@ -35,6 +36,7 @@ class MapScreen extends StatefulWidget {
 
 class _MapScreenState extends State<MapScreen> {
   final MapController _mapController = MapController();
+  LatLng? _userPosition; // null dok korisnik ne odobri lokaciju
   final List<Poi> _pois = [
     Poi('Trg bana Jelačića', 'Glavni gradski trg u Zagrebu.',
         const LatLng(45.8131, 15.9772)),
@@ -97,6 +99,51 @@ class _MapScreenState extends State<MapScreen> {
     );
   }
 
+  Future<void> _locateUser() async {
+    final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      _showSnack('Servis lokacije je isključen.',
+          actionLabel: 'Uključi', onAction: Geolocator.openLocationSettings);
+      return;
+    }
+
+    LocationPermission permission = await Geolocator.checkPermission();
+
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.denied) {
+        _showSnack('Dozvola za lokaciju je odbijena.');
+        return;
+      }
+    }
+
+    if (permission == LocationPermission.deniedForever) {
+      _showSnack('Dozvola je trajno odbijena. Omogući je u postavkama.',
+          actionLabel: 'Postavke', onAction: Geolocator.openAppSettings);
+      return;
+    }
+
+    final position = await Geolocator.getCurrentPosition(
+      locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
+    );
+
+    final latLng = LatLng(position.latitude, position.longitude);
+    setState(() => _userPosition = latLng);
+    _mapController.move(latLng, 15);
+  }
+
+  void _showSnack(String text, {String? actionLabel, VoidCallback? onAction}) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(text),
+        action: actionLabel == null
+            ? null
+            : SnackBarAction(label: actionLabel, onPressed: onAction!),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -104,7 +151,7 @@ class _MapScreenState extends State<MapScreen> {
       body: FlutterMap(
         mapController: _mapController,
         options: MapOptions(
-          initialCenter: LatLng(45.8131, 15.9772),
+          initialCenter: const LatLng(45.8131, 15.9772),
           initialZoom: 12,
           onTap: onMapTap,
         ),
@@ -137,6 +184,19 @@ class _MapScreenState extends State<MapScreen> {
               ),
             ],
           ),
+          if (_userPosition != null)
+            CircleLayer(
+              circles: [
+                CircleMarker(
+                  point: _userPosition!,
+                  radius: 200,
+                  useRadiusInMeter: true,
+                  color: Colors.green.withValues(alpha: 0.2),
+                  borderColor: Colors.green,
+                  borderStrokeWidth: 2,
+                ),
+              ],
+            ),
           MarkerLayer(
             markers: [
               for (final poi in _pois)
@@ -144,7 +204,7 @@ class _MapScreenState extends State<MapScreen> {
                   point: poi.position,
                   width: 44,
                   height: 44,
-                  child:GestureDetector(
+                  child: GestureDetector(
                     onTap: () => onMarkerTap(poi),
                     child: Icon(
                       Icons.location_on,
@@ -152,10 +212,16 @@ class _MapScreenState extends State<MapScreen> {
                       color: poi.custom ? Colors.orange : Colors.red,
                     ),
                   ),
-                  )
+                ),
+              if (_userPosition != null)
+                Marker(
+                  point: _userPosition!,
+                  width: 24,
+                  height: 24,
+                  child: const Icon(Icons.my_location, color: Colors.blue),
+                ),
             ],
           ),
-
           ExpandableAttributionLayer(
             expandedBuilder: (context) =>
             const Text('© OpenStreetMap contributors'),
@@ -165,6 +231,12 @@ class _MapScreenState extends State<MapScreen> {
       floatingActionButton: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          FloatingActionButton(
+            heroTag: 'locate',
+            onPressed: _locateUser,
+            child: const Icon(Icons.my_location),
+          ),
+          const SizedBox(height: 8),
           FloatingActionButton.small(
             heroTag: 'zoomIn',
             onPressed: () => _mapController.move(
