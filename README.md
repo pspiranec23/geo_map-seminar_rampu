@@ -60,7 +60,8 @@ FlutterMap(
 )
 ```
 
-<img src="URL_korak1_karta" alt="Prikaz karte" width="250">
+<img src="https://github.com/user-attachments/assets/64c72275-032b-43b9-979e-6c5c10b70e89" width="250"/>
+
 
 ### 2. Točke interesa
 
@@ -92,7 +93,8 @@ MarkerLayer(
 
 Redoslijed slojeva u `children` je bitan: sloj koji je kasnije na popisu crta se iznad prethodnih.
 
-<img src="URL_korak2_markeri" alt="Markeri na karti" width="250">
+<img src="https://github.com/user-attachments/assets/d76efcc3-084c-4cf1-a6b7-9654ac7a2de8" width="250"/>
+
 
 ### 3. Korisničke akcije: klik na marker i na kartu
 
@@ -128,9 +130,9 @@ Marker(
 )
 ```
 
-| Klik na marker | Klik na kartu |
+| Klik na kartu | Klik na marker |
 |----------------|---------------|
-| <img src="URL_korak3_klik_marker" alt="Detalji markera" width="250"> | <img src="URL_korak3_klik_karta" alt="Novi marker" width="250"> |
+| <img src="https://github.com/user-attachments/assets/3a5b3e46-e105-4b0d-9427-d289c068d1cf" width="250"/>| <img src="https://github.com/user-attachments/assets/4098050c-518d-494b-b41f-f16c5d3c530b" width="250"/> |
 
 ### 4. Grafički elementi: linija i krug
 
@@ -162,8 +164,6 @@ CircleLayer(
 
 Slojeve treba postaviti ispod `MarkerLayer`-a, da markeri ostanu klikabilni.
 
-<img src="URL_korak4_linija_krug" alt="Linija i krug" width="250">
-
 ### 5. Zumiranje
 
 Zumiranje gumbima koristi isti `MapController` kao i gumb Zumiraj iz koraka 3. `camera` vraća trenutno stanje karte (središte i zoom), a `move` pomiče kameru. Svaki gumb mora imati jedinstveni `heroTag`.
@@ -178,8 +178,8 @@ FloatingActionButton.small(
   child: const Icon(Icons.add),
 ),
 ```
+<img src="https://github.com/user-attachments/assets/0a6e3adc-8dcf-40a9-a048-c5ab48ae423e" width="90"/>
 
-<img src="URL_korak5_zoom" alt="Gumbi za zumiranje" width="90">
 
 ### 6. Dozvola za lokaciju
 
@@ -225,9 +225,9 @@ Future<void> _locateUser() async {
 }
 ```
 
-| Gumb za lokaciju | Zahtjev za dozvolu | Odobrena lokacija |
-|------------------|--------------------|-------------------|
-| <img src="URL_korak6_gumb" alt="Gumb za lokaciju" width="90"> | <img src="URL_korak6_dijalog" alt="Dijalog za dozvolu" width="250"> | <img src="URL_korak6_lokacija" alt="Položaj korisnika" width="250"> |
+| Gumb za lokaciju | Zahtjev za dozvolu |
+|------------------|--------------------|
+| <img src="https://github.com/user-attachments/assets/62e92435-9c56-4348-8b9b-672faae56e92" alt="Gumb za lokaciju" width="90"> | <img src="https://github.com/user-attachments/assets/f823fcd2-2d26-4505-9d53-6e6ad6ee7c92" alt="Dijalog za dozvolu" width="250"> |
 
 ## Korišteni paketi i izvori
 
